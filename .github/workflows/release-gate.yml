@@ -16,18 +16,18 @@ jobs:
 
     steps:
       - name: "TDS identity: 23f2004697@ds.study.iitm.ac.in"
-        run: echo "TDS identity: 23f2004697@ds.study.iitm.ac.in"
+        run: 'echo "TDS identity: 23f2004697@ds.study.iitm.ac.in"'
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
         with:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt
 
       - name: Start API
         run: |
@@ -37,8 +37,8 @@ jobs:
       - name: Test release gate
         run: |
           python - <<'PY'
-          import urllib.request
           import json
+          import urllib.request
 
           payload = {
               "target": "preview",
@@ -78,15 +78,15 @@ jobs:
 
           request = urllib.request.Request(
               "http://127.0.0.1:8000/release-gate",
-              data=json.dumps(payload).encode(),
+              data=json.dumps(payload).encode("utf-8"),
               headers={"Content-Type": "application/json"},
               method="POST"
           )
 
           with urllib.request.urlopen(request) as response:
-              result = json.loads(response.read())
+              result = json.loads(response.read().decode("utf-8"))
 
-          print(result)
+          print(json.dumps(result))
 
           assert result["decision"] == "promote"
           assert result["violations"] == []
